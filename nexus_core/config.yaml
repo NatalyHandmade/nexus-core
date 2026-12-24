@@ -1,0 +1,35 @@
+name: Nexus Core
+version: "1.0.0"
+slug: nexus_core
+url: https://github.com/NatalyHandmade/nexus-core
+description: Shared home plan, private dashboard backups and monitoring for Nexus Home
+arch: [aarch64, amd64]
+startup: application
+boot: auto
+backup: cold
+init: false
+homeassistant_api: true
+ports:
+  8743/tcp: 8743
+ports_description:
+  8743/tcp: Nexus Home TLS (LAN or VPN only)
+options:
+  owner_key: ""
+  phone_key: ""
+  tablet_key: ""
+  notify_service: ""
+  mqtt_host: ""
+  mqtt_port: 1883
+  mqtt_user: ""
+  mqtt_password: ""
+  mqtt_topic: zigbee2mqtt
+schema:
+  owner_key: password
+  phone_key: password?
+  tablet_key: password?
+  notify_service: str?
+  mqtt_host: str?
+  mqtt_port: int(1,65535)
+  mqtt_user: str?
+  mqtt_password: password?
+  mqtt_topic: str

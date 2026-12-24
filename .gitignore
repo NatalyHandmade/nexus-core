@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.pem
+*.sqlite*
+options.json
+.env
+*.jks
+*.apk
