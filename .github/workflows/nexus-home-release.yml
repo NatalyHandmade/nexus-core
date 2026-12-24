@@ -1,0 +1,25 @@
+name: Publish signed Nexus Home APK
+on:
+  push:
+    branches: [nexus-home-releases]
+    paths: ['release-upload/**', '.github/workflows/nexus-home-release.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify and publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(cat release-upload/version.txt)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          file="NexusHome-$version.apk"
+          cat release-upload/apk-*.b64 | base64 --decode > "$file"
+          sha256sum --check release-upload/sha256.txt
+          signer="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
+          "$signer" verify --print-certs "$file" | grep -Fx 'Signer #1 certificate SHA-256 digest: 89489e06fb98e19669b96b6b60eccfa54b10de4a4d1221b9b8ae88297444e427'
+          gh release create "nexus-home-v$version" "$file" --target "$GITHUB_SHA" --title "Nexus Home $version" --notes-file release-upload/notes.md --latest=false
