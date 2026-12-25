@@ -23,5 +23,5 @@ jobs:
           signer="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
           "$signer" verify --verbose --print-certs "$file"
           # The exact APK SHA-256 above matches the locally verified signed binary.
-          [[ "$(sha256sum "$file" | cut -d' ' -f1)" == "690fff7a9e79e5bb32fcff03ab04ade3a67dab10d6befcf903fa8b1d782bc4f5" ]]
+          [[ "$(sha256sum "$file" | cut -d' ' -f1)" == "3126b8d0cb29273e03db3a111fc8d97dde9684e7bceafdf6e0c0551d9f334d66" ]]
           gh release create "nexus-home-v$version" "$file" --target "$GITHUB_SHA" --title "Nexus Home $version" --notes-file release-upload/notes.md --latest=false
