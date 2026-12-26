@@ -23,9 +23,9 @@ jobs:
           signer="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
           "$signer" verify --verbose --print-certs "$file"
           # The exact APK SHA-256 above matches the locally verified signed binary.
-          [[ "$(sha256sum "$file" | cut -d' ' -f1)" == "495faaadf4e28253fa0ee20c48f40276877d588131317a483f002191391c1ba6" ]]
+          [[ "$(sha256sum "$file" | cut -d' ' -f1)" == "6dd6a463b327a1ec5090a6a8a3eccae0974609af6f9cf57974545fc14afe996a" ]]
           "$signer" verify --print-certs "$file" | grep -F 'certificate SHA-256 digest: 89489e06fb98e19669b96b6b60eccfa54b10de4a4d1221b9b8ae88297444e427'
           aapt="$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -1)"
           "$aapt" dump badging "$file" > "$RUNNER_TEMP/nexus-badging.txt"
-          grep -F "package: name='gr.nexus.home' versionCode='14' versionName='2.0.4'" "$RUNNER_TEMP/nexus-badging.txt"
+          grep -F "package: name='gr.nexus.home' versionCode='15' versionName='2.0.5'" "$RUNNER_TEMP/nexus-badging.txt"
           gh release create "nexus-home-v$version" "$file" --target "$GITHUB_SHA" --title "Nexus Home $version" --notes-file release-upload/notes.md --latest=false
