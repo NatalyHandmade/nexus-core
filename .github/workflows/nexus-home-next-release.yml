@@ -1,0 +1,30 @@
+name: Publish Nexus Home next APK
+on:
+  push:
+    branches: [nexus-home-releases]
+    paths: ['release-next-upload/**', '.github/workflows/nexus-home-next-release.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify and publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(cat release-next-upload/version.txt)"
+          [[ "$version" == "2.0.7" ]]
+          file="NexusHome-$version.apk"
+          cat release-next-upload/apk-*.b64 | base64 --decode > "$file"
+          sha256sum --check release-next-upload/sha256.txt
+          [[ "$(sha256sum "$file" | cut -d' ' -f1)" == "ff7f4a78ae53b84c1b83d7d4a1320059440f403019d921219fd39ea5ee2cdc5d" ]]
+          signer="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
+          "$signer" verify --verbose --print-certs "$file"
+          "$signer" verify --print-certs "$file" | grep -F 'certificate SHA-256 digest: 8c1f14a3179fa076008ad4a41df50ebb964512fc03e0d0bfd340393c479a7208'
+          aapt="$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -1)"
+          "$aapt" dump badging "$file" > "$RUNNER_TEMP/nexus-badging.txt"
+          grep -F "package: name='gr.nexus.home.next' versionCode='17' versionName='2.0.7'" "$RUNNER_TEMP/nexus-badging.txt"
+          gh release create "nexus-home-next-v$version" "$file" --target "$GITHUB_SHA" --title "Nexus Home $version (new channel)" --notes-file release-next-upload/notes.md --latest=false
